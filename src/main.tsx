@@ -7,4 +7,18 @@ if (root === null) {
   throw new Error('Missing application root.')
 }
 
-createRoot(root).render(<StrictMode />)
+async function startApplication(container: HTMLElement) {
+  if (import.meta.env.VITE_ENABLE_MOCK_API === 'true') {
+    const { startMockApi } = await import('./mocks/browser')
+    await startMockApi()
+  }
+
+  createRoot(container).render(<StrictMode />)
+}
+
+void startApplication(root).catch((error: unknown) => {
+  console.error('Application startup failed.', error)
+  root.setAttribute('role', 'alert')
+  root.textContent =
+    'The application could not start. Reload the page to try again.'
+})

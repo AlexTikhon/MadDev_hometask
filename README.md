@@ -1,6 +1,6 @@
 # Meeting Room Booking
 
-The React and Vite scaffold and the booking domain are ready. The booking screen and mock API are planned for later phases.
+The booking domain and mock REST API are available. The booking screen is planned for the next phase.
 
 ## Local development
 
@@ -13,7 +13,18 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
+npm run preview
 ```
+
+## Mock API
+
+The checked-in `.env` enables MSW in local development and in the production demo build. The worker starts before React mounts. Use `npm run build` followed by `npm run preview` to exercise the production configuration locally.
+
+To connect a real backend, set `VITE_ENABLE_MOCK_API=false` before building. The client uses same-origin `/api/bookings` by default. Set `VITE_API_BASE_URL` to the backend origin if the API is served on another origin. Rebuild after changing these values.
+
+The mock repository reads bookings from `meeting-room-booking:v1` in browser storage. A missing entry starts an empty schedule. Invalid stored data and storage access or write failures return HTTP 500 and preserve the existing value. A stale schedule can produce HTTP 409 when a later request has already reserved the interval.
+
+Run `npm test` for both domain unit tests and HTTP integration tests. They use an isolated repository and a fixed clock in the integration suite.
 
 ## Assumptions
 
@@ -21,4 +32,4 @@ npm run build
 - Bookings use whole-minute time inputs. The 09:00–18:00 window applies every day, including weekends and holidays. Past dates remain viewable, and there is no product-specific booking horizon.
 - Editing preserves the booking date and is allowed only before the original booking starts. Bookings can be deleted at any time after user confirmation.
 - Titles are optional and trimmed. The booking screen will display `Reserved` when the title is absent.
-- The mock repository will start empty and persist bookings in `localStorage` across reloads. It will provide no cross-tab synchronization or atomic concurrency guarantees.
+- The mock repository starts empty and persists bookings in `localStorage` across reloads. It provides no cross-tab synchronization or atomic concurrency guarantees.
