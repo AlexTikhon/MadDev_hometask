@@ -1,5 +1,9 @@
 # Meeting Room Booking
 
+**Live Demo:** [https://mad-dev-hometask.vercel.app/](https://mad-dev-hometask.vercel.app/)
+
+The app is hosted on Vercel. The GitHub integration automatically deploys the `main` branch to production.
+
 ## Project Overview
 
 This single-room booking app lets users find and reserve time in a daily schedule. It handles overlapping reservations, stale schedules, and failed updates through a mock REST API that runs in the browser.
@@ -184,7 +188,3 @@ Approximately **3 hours** in total, including planning, implementation, testing,
 ## AI-Assisted Development
 
 OpenAI Codex assisted with requirements analysis, architecture discussions, implementation, test generation, and code review. The development conversation is prepared separately for submission.
-
-## Live Demo
-
-The deployment URL will be added after Phase 7.2.
