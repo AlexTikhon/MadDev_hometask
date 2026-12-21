@@ -36,11 +36,11 @@ export function DateNavigation({
       <div
         role="group"
         aria-label="Schedule date"
-        className="flex min-w-0 flex-wrap items-center gap-2"
+        className="flex min-w-0 flex-wrap items-center gap-1 min-[360px]:gap-2"
       >
         <button
           type="button"
-          className="button-neutral"
+          className="button-neutral px-2 min-[360px]:px-3.5"
           disabled={disabled}
           onClick={() => onChange(null)}
         >
@@ -60,11 +60,11 @@ export function DateNavigation({
             ‹
           </span>
         </button>
-        <label className="min-w-0 flex-1 sm:flex-none">
+        <label className="min-w-[7.5rem] flex-1 sm:flex-none">
           <span className="sr-only">Choose date</span>
           <input
             type="date"
-            className="field sm:w-37"
+            className="field px-2 min-[360px]:px-3 sm:w-37"
             min="0001-01-01"
             max="9999-12-31"
             value={date}

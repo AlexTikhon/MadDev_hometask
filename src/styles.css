@@ -6,6 +6,7 @@
   --color-ink: #17243b;
   --color-muted: #526179;
   --color-line: #dce3ed;
+  --color-field-line: #78869a;
   --color-accent: #3730a3;
   --color-accent-strong: #29237f;
   --color-tint: #efeffb;
@@ -46,7 +47,7 @@
   }
 
   .field {
-    @apply min-h-11 min-w-0 w-full max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-ink sm:text-sm aria-invalid:border-rose-700 disabled:bg-slate-50;
+    @apply min-h-11 min-w-0 w-full max-w-full rounded-lg border border-field-line bg-white px-3 py-2 text-base text-ink placeholder:text-muted sm:text-sm aria-invalid:border-rose-700 disabled:bg-slate-50;
   }
 
   .room-mark {

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId } from 'react'
+import type { RefObject } from 'react'
 import { MAX_BOOKING_MINUTES, MIN_BOOKING_MINUTES } from '../domain/booking'
 import type { LocalDate } from '../domain/booking'
 import type { BookingFeedback } from './feedback'
@@ -16,6 +17,7 @@ interface BookingFormProps {
   draft: BookingDraft
   issue: BookingFeedback | null
   busy: boolean
+  heading: RefObject<HTMLHeadingElement | null>
   onChange: (field: keyof BookingDraft, value: string) => void
   onSubmit: () => void
   onCancel: () => void
@@ -27,16 +29,16 @@ export function BookingForm({
   draft,
   issue,
   busy,
+  heading,
   onChange,
   onSubmit,
   onCancel,
 }: BookingFormProps) {
   const id = useId()
-  const heading = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
     heading.current?.focus()
-  }, [])
+  }, [heading])
 
   const errors = issue?.fieldErrors
   const durationHint = `${id}-duration`
@@ -120,7 +122,7 @@ export function BookingForm({
             </p>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 min-[360px]:grid-cols-2">
           {(['start', 'end'] as const).map((field) => (
             <div className="min-w-0" key={field}>
               <label

@@ -24,7 +24,16 @@ To connect a real backend, set `VITE_ENABLE_MOCK_API=false` before building. The
 
 The mock repository reads bookings from `meeting-room-booking:v1` in browser storage. A missing entry starts an empty schedule. Invalid stored data and storage access or write failures return HTTP 500 and preserve the existing value. A stale schedule can produce HTTP 409 when a later request has already reserved the interval.
 
-Run `npm test` for both domain unit tests and HTTP integration tests. They use an isolated repository and a fixed clock in the integration suite.
+## Testing
+
+Run `npm test` for domain, repository, HTTP and React integration tests. Run `npm run test:watch` during development. The React tests use isolated query caches and the shared MSW handlers with a fixed room clock.
+
+```sh
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright builds the app and runs it against Vite production preview. Its isolated Chromium contexts use the demo's browser MSW worker. The browser suite covers the booking lifecycle with reload, conflict recovery, mobile usage, and keyboard focus.
 
 ## Booking screen
 

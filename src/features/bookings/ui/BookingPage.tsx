@@ -46,6 +46,7 @@ export function BookingPage() {
   const [deleteIssue, setDeleteIssue] = useState<BookingFeedback | null>(null)
   const [notice, setNotice] = useState('')
   const scheduleHeading = useRef<HTMLHeadingElement>(null)
+  const formHeading = useRef<HTMLHeadingElement>(null)
   const requestInFlight = useRef(false)
 
   const date = selectedDate ?? editor?.date ?? deleting?.date ?? clock.date
@@ -121,9 +122,7 @@ export function BookingPage() {
     if (editor && !editor.original) {
       setEditor({ ...editor, draft: { ...editor.draft, start, end } })
       setFormIssue(null)
-      document
-        .getElementById('booking-editor')
-        ?.scrollIntoView({ block: 'nearest' })
+      formHeading.current?.focus()
       return
     }
 
@@ -275,10 +274,7 @@ export function BookingPage() {
             onDelete={beginDelete}
           />
 
-          <div
-            id="booking-editor"
-            className="min-w-0 scroll-mt-4 lg:sticky lg:top-5"
-          >
+          <div className="min-w-0 scroll-mt-4 lg:sticky lg:top-5">
             {editor ? (
               <BookingForm
                 key={`${editor.date}/${editor.original?.id ?? editor.initial.start}`}
@@ -287,6 +283,7 @@ export function BookingPage() {
                 draft={editor.draft}
                 issue={formIssue}
                 busy={busy}
+                heading={formHeading}
                 onChange={changeField}
                 onSubmit={() => void submitBooking()}
                 onCancel={() => requestAction({ type: 'editor', editor: null })}
