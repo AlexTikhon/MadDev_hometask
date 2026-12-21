@@ -1,5 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { App } from './app/App'
+import './styles.css'
 
 const root = document.getElementById('root')
 
@@ -13,7 +15,11 @@ async function startApplication(container: HTMLElement) {
     await startMockApi()
   }
 
-  createRoot(container).render(<StrictMode />)
+  createRoot(container).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
 }
 
 void startApplication(root).catch((error: unknown) => {

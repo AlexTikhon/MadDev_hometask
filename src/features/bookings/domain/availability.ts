@@ -9,23 +9,35 @@ export function overlaps(
   return first.start < second.end && second.start < first.end
 }
 
+export function getFirstBookableMinute(
+  date: LocalDate,
+  clock: RoomClock,
+): number {
+  if (date < clock.date) {
+    return WORK_DAY.end
+  }
+  if (date > clock.date) {
+    return WORK_DAY.start
+  }
+  return Math.min(
+    WORK_DAY.end,
+    Math.max(
+      WORK_DAY.start,
+      Math.ceil(clock.millisecondsSinceMidnight / MILLISECONDS_PER_MINUTE),
+    ),
+  )
+}
+
 /** Returns free windows that can fit a booking on the given date. */
 export function getAvailableIntervals(
   date: LocalDate,
   bookings: readonly Booking[],
   clock: RoomClock,
 ): MinuteInterval[] {
-  if (date < clock.date) {
+  const firstPossibleMinute = getFirstBookableMinute(date, clock)
+  if (firstPossibleMinute === WORK_DAY.end) {
     return []
   }
-
-  const firstPossibleMinute =
-    date === clock.date
-      ? Math.max(
-          WORK_DAY.start,
-          Math.ceil(clock.millisecondsSinceMidnight / MILLISECONDS_PER_MINUTE),
-        )
-      : WORK_DAY.start
 
   const occupied = bookings
     .filter((booking) => booking.date === date)

@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --color-canvas: #f5f7fb;
+  --color-ink: #17243b;
+  --color-muted: #526179;
+  --color-line: #dce3ed;
+  --color-accent: #3730a3;
+  --color-accent-strong: #29237f;
+  --color-tint: #efeffb;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid #4338ca;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-2xl border border-line bg-white shadow-sm;
+  }
+
+  .button-primary,
+  .button-neutral,
+  .button-danger {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-3.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-55;
+  }
+
+  .button-primary {
+    @apply bg-accent text-white enabled:hover:bg-accent-strong;
+  }
+
+  .button-neutral {
+    @apply border border-line bg-white text-ink enabled:hover:bg-slate-50;
+  }
+
+  .button-danger {
+    @apply bg-rose-700 text-white enabled:hover:bg-rose-800;
+  }
+
+  .field {
+    @apply min-h-11 min-w-0 w-full max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-ink sm:text-sm aria-invalid:border-rose-700 disabled:bg-slate-50;
+  }
+
+  .room-mark {
+    @apply relative grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-white;
+  }
+
+  .room-mark::before {
+    content: '';
+    width: 18px;
+    height: 17px;
+    border: 1.5px solid currentColor;
+    border-radius: 4px;
+  }
+
+  .room-mark::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    top: 16px;
+    border-top: 1.5px solid currentColor;
+  }
+}

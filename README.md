@@ -1,6 +1,6 @@
 # Meeting Room Booking
 
-The booking domain and mock REST API are available. The booking screen is planned for the next phase.
+A single-room booking app with a daily schedule, minute-precision reservations, and a mock REST API. Browse any date, reserve an available interval, or edit and delete existing bookings.
 
 ## Local development
 
@@ -26,10 +26,16 @@ The mock repository reads bookings from `meeting-room-booking:v1` in browser sto
 
 Run `npm test` for both domain unit tests and HTTP integration tests. They use an isolated repository and a fixed clock in the integration suite.
 
+## Booking screen
+
+TanStack Query caches each day's schedule with the key `['bookings', date]`. Successful writes and booking conflicts refresh the affected day. The editor keeps its draft while the schedule updates. If that refresh fails, retry the schedule from the timeline.
+
+The schedule shows room time in `Europe/Warsaw`. It distinguishes bookable intervals, gaps shorter than the minimum duration, existing reservations, and past time.
+
 ## Assumptions
 
-- The room uses `Europe/Warsaw` regardless of the user's browser time zone. The booking screen will display the room's time zone.
+- The room uses `Europe/Warsaw` regardless of the user's browser time zone.
 - Bookings use whole-minute time inputs. The 09:00–18:00 window applies every day, including weekends and holidays. Past dates remain viewable, and there is no product-specific booking horizon.
 - Editing preserves the booking date and is allowed only before the original booking starts. Bookings can be deleted at any time after user confirmation.
-- Titles are optional and trimmed. The booking screen will display `Reserved` when the title is absent.
+- Titles are optional and trimmed. The booking screen displays `Reserved` when the title is absent.
 - The mock repository starts empty and persists bookings in `localStorage` across reloads. It provides no cross-tab synchronization or atomic concurrency guarantees.

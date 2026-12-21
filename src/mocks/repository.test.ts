@@ -44,6 +44,42 @@ describe('mock booking repository', () => {
     expect(storage.getItem(BOOKINGS_STORAGE_KEY)).toBe(raw)
   })
 
+  it.each([
+    { bookings: [{ ...booking, start: '08:59' }] },
+    { bookings: [{ ...booking, end: '10:29' }] },
+    {
+      bookings: [
+        booking,
+        { ...booking, id: 'two', start: '10:30', end: '11:30' },
+      ],
+    },
+  ])(
+    'rejects invalid stored schedules without rewriting them',
+    ({ bookings }) => {
+      const storage = createTestStorage()
+      const raw = JSON.stringify(bookings)
+      storage.setItem(BOOKINGS_STORAGE_KEY, raw)
+      storage.setItem.mockClear()
+
+      expect(() => createBookingRepository(() => storage).read()).toThrow(
+        'violate schedule rules',
+      )
+      expect(storage.setItem).not.toHaveBeenCalled()
+      expect(storage.getItem(BOOKINGS_STORAGE_KEY)).toBe(raw)
+    },
+  )
+
+  it('accepts valid historical bookings that touch at their boundaries', () => {
+    const storage = createTestStorage()
+    const first = { ...booking, date: '1999-12-31' }
+    const second = { ...first, id: 'two', start: '11:00', end: '12:00' }
+    storage.setItem(BOOKINGS_STORAGE_KEY, JSON.stringify([second, first]))
+    expect(createBookingRepository(() => storage).read().bookings).toEqual([
+      second,
+      first,
+    ])
+  })
+
   it('surfaces missing storage and errors when accessing storage', () => {
     expect(() => createBookingRepository(() => undefined).read()).toThrow(
       'unavailable',

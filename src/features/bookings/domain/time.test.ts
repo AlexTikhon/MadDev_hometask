@@ -3,6 +3,7 @@ import {
   getRoomClock,
   isLocalDate,
   isLocalTime,
+  shiftCalendarDate,
   toLocalTime,
   toMinutes,
 } from './time'
@@ -28,6 +29,19 @@ describe('calendar dates', () => {
     '1900-02-29',
   ])('rejects %j', (date) => {
     expect(isLocalDate(date)).toBe(false)
+  })
+})
+
+describe('calendar navigation', () => {
+  it.each([
+    ['2027-01-01', -1, '2026-12-31'],
+    ['2026-12-31', 1, '2027-01-01'],
+    ['2028-03-01', -1, '2028-02-29'],
+    ['2028-02-29', 1, '2028-03-01'],
+    ['0001-01-01', -1, '0001-01-01'],
+    ['9999-12-31', 1, '9999-12-31'],
+  ] as const)('shifts %s by %i day', (date, offset, expected) => {
+    expect(shiftCalendarDate(date, offset)).toBe(expected)
   })
 })
 

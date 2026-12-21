@@ -52,6 +52,14 @@ export function isLocalTime(value: unknown): value is LocalTime {
   )
 }
 
+/** Uses the UTC calendar only as a timezone-independent calendar for a plain date. */
+export function shiftCalendarDate(date: LocalDate, days: -1 | 1): LocalDate {
+  const calendar = new Date(`${date}T00:00:00Z`)
+  calendar.setUTCDate(calendar.getUTCDate() + days)
+  const shifted = calendar.toISOString().split('T')[0]
+  return isLocalDate(shifted) ? shifted : date
+}
+
 export function toMinutes(time: LocalTime): number {
   if (!isLocalTime(time)) {
     throw new RangeError('Expected a time in HH:mm format.')

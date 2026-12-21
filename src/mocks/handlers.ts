@@ -4,27 +4,9 @@ import type { BookingApiErrorBody } from '../features/bookings/api/contract'
 import type { Booking, RoomClock } from '../features/bookings/domain/booking'
 import { isLocalDate } from '../features/bookings/domain/time'
 import { validateBooking } from '../features/bookings/domain/validation'
-import type { BookingValidationResult } from '../features/bookings/domain/validation'
+import type { BookingValidationIssue } from '../features/bookings/domain/validation'
+import { bookingValidationMessages } from '../features/bookings/domain/validationMessages'
 import type { BookingRepository } from './repository'
-
-type ValidationIssue = Extract<BookingValidationResult, { ok: false }>['issue']
-
-const validationMessages: Record<ValidationIssue['code'], string> = {
-  INVALID_INPUT: 'A JSON booking object is required.',
-  INVALID_DATE: 'Enter a valid calendar date in YYYY-MM-DD format.',
-  INVALID_TIME: 'Enter a valid time in HH:mm format.',
-  INVALID_TITLE: 'Enter the title as text.',
-  DATE_CHANGE_NOT_ALLOWED: 'The date of an existing booking cannot be changed.',
-  BOOKING_ALREADY_STARTED:
-    'This booking has already started and cannot be edited.',
-  END_NOT_AFTER_START: 'The end time must be after the start time.',
-  OUTSIDE_WORKING_HOURS: 'Choose a time within working hours.',
-  DURATION_TOO_SHORT: 'The booking is shorter than the minimum duration.',
-  DURATION_TOO_LONG: 'The booking is longer than the maximum duration.',
-  START_IN_PAST: 'Choose a start time that has not passed.',
-  BOOKING_CONFLICT:
-    'This time is no longer available. Choose another interval.',
-}
 
 function apiError(
   status: 400 | 404 | 409 | 422 | 500,
@@ -33,9 +15,9 @@ function apiError(
   return HttpResponse.json(body, { status })
 }
 
-function validationError(issue: ValidationIssue) {
+function validationError(issue: BookingValidationIssue) {
   const { code, field } = issue
-  const message = validationMessages[code]
+  const message = bookingValidationMessages[code]
   if (code === 'BOOKING_CONFLICT') {
     return apiError(409, { code, message })
   }

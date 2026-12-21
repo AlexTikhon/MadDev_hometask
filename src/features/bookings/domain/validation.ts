@@ -1,6 +1,11 @@
 import { overlaps } from './availability'
 import { MAX_BOOKING_MINUTES, MIN_BOOKING_MINUTES, WORK_DAY } from './booking'
-import type { Booking, BookingInput, RoomClock } from './booking'
+import type {
+  Booking,
+  BookingInput,
+  MinuteInterval,
+  RoomClock,
+} from './booking'
 import {
   compareStartToClock,
   isLocalDate,
@@ -23,12 +28,14 @@ type BookingValidationCode =
   | 'START_IN_PAST'
   | 'BOOKING_CONFLICT'
 
+export interface BookingValidationIssue {
+  code: BookingValidationCode
+  field?: keyof BookingInput
+}
+
 interface InvalidBooking {
   ok: false
-  issue: {
-    code: BookingValidationCode
-    field?: keyof BookingInput
-  }
+  issue: BookingValidationIssue
 }
 
 export type BookingValidationResult =
@@ -77,6 +84,28 @@ export function canEditBooking(
   return compareStartToClock(booking.date, toMinutes(booking.start), clock) > 0
 }
 
+export function getIntervalIssue(
+  interval: MinuteInterval,
+): BookingValidationIssue | undefined {
+  if (interval.start >= interval.end) {
+    return { code: 'END_NOT_AFTER_START', field: 'end' }
+  }
+  if (interval.start < WORK_DAY.start) {
+    return { code: 'OUTSIDE_WORKING_HOURS', field: 'start' }
+  }
+  if (interval.end > WORK_DAY.end) {
+    return { code: 'OUTSIDE_WORKING_HOURS', field: 'end' }
+  }
+
+  const duration = interval.end - interval.start
+  if (duration < MIN_BOOKING_MINUTES) {
+    return { code: 'DURATION_TOO_SHORT', field: 'end' }
+  }
+  if (duration > MAX_BOOKING_MINUTES) {
+    return { code: 'DURATION_TOO_LONG', field: 'end' }
+  }
+}
+
 export function validateBooking(
   input: unknown,
   bookings: readonly Booking[],
@@ -97,22 +126,9 @@ export function validateBooking(
   }
 
   const interval = toMinuteInterval(booking)
-  if (interval.start >= interval.end) {
-    return invalid('END_NOT_AFTER_START', 'end')
-  }
-  if (interval.start < WORK_DAY.start) {
-    return invalid('OUTSIDE_WORKING_HOURS', 'start')
-  }
-  if (interval.end > WORK_DAY.end) {
-    return invalid('OUTSIDE_WORKING_HOURS', 'end')
-  }
-
-  const duration = interval.end - interval.start
-  if (duration < MIN_BOOKING_MINUTES) {
-    return invalid('DURATION_TOO_SHORT', 'end')
-  }
-  if (duration > MAX_BOOKING_MINUTES) {
-    return invalid('DURATION_TOO_LONG', 'end')
+  const intervalIssue = getIntervalIssue(interval)
+  if (intervalIssue) {
+    return { ok: false, issue: intervalIssue }
   }
   if (compareStartToClock(booking.date, interval.start, clock) < 0) {
     return invalid(
